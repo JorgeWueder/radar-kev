@@ -231,8 +231,8 @@ infra/          inicialización de PostgreSQL (3 bases)
 - **Asistente por voz**: botón «Hablar» (dictado) y «Escuchar» (lectura), con la Web Speech API del navegador. En Chrome y
   Edge el dictado envía el audio al servicio de voz del navegador. `frontend/nginx.conf` permite el micrófono solo a la
   propia aplicación.
-- **Español / inglés**: toda la interfaz (botón EN/ES en la portada, el ingreso y la barra lateral). Las traducciones están en
-  `frontend/src/lib/en/` y se aplican al dibujar (`frontend/src/i18n-jsx/`): un texto nuevo solo necesita su entrada en el
-  diccionario. Lo que redacta el servidor (lecturas e interpretaciones, errores, avisos, archivos de reportes y respuestas de
-  la IA) sigue en español.
+- **Español / inglés**: interfaz (botón EN/ES en la portada, el ingreso y la barra lateral) y las lecturas, interpretaciones y
+  errores que envía el servidor. Las traducciones están en `frontend/src/lib/en/` (`server.ts` para las frases del backend)
+  y se aplican al dibujar (`frontend/src/i18n-jsx/`). Siguen en español los archivos PDF, Word y Excel, las respuestas de
+  la IA, los datos guardados y la app de Streamlit. Si cambia una frase del backend hay que actualizar `server.ts`.
 - **Laboratorio en Streamlit**: publicado en <https://radar-kev-8yutdgcaxhgotuswrreyzw.streamlit.app/>; ver [`streamlit_app/README.md`](streamlit_app/README.md). Datasets en [`datasets/`](datasets/README.md).

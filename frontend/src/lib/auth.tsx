@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { api, bootstrapSession, setAccessToken, setAuthLostHandler } from './api'
 import { hasPermission, type Action } from './permissions'
+import { applyTheme } from './theme'
 
 export interface User {
   id: string
@@ -29,6 +30,12 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null)
 
+/** Aplica el tema guardado en la cuenta antes de dibujar el panel (si nunca eligió, queda el del navegador). */
+function withTheme(u: User): User {
+  if (u.preferences?.theme) applyTheme(u.preferences.theme)
+  return u
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
@@ -43,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const token = await bootstrapSession()
       if (token) {
         try {
-          setUser(await api.get<User>('/auth/me'))
+          setUser(withTheme(await api.get<User>('/auth/me')))
         } catch {
           setAccessToken(null)
         }
@@ -55,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (email: string, password: string) => {
     const data = await api.post<TokenResponse>('/auth/login', { email, password })
     setAccessToken(data.access_token)
-    setUser(data.user)
+    setUser(withTheme(data.user))
   }, [])
 
   const logout = useCallback(async () => {
