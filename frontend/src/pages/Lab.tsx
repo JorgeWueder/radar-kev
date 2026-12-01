@@ -2,7 +2,7 @@
 import { Flask } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '../lib/toast'
 
 import { DatasetDetail } from '../components/lab/DatasetDetail'
 import { JobProgress } from '../components/lab/JobProgress'

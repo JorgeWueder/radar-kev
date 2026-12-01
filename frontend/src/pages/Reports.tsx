@@ -1,7 +1,7 @@
 import { DownloadSimple } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '../lib/toast'
 
 import { Button, ErrorState, Field, Input, PageHeader, Panel, Skeleton } from '../components/ui'
 import { api, download } from '../lib/api'

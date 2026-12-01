@@ -14,6 +14,7 @@ import { BayGravedad, BayInventario, BayKevEpss, BayRadar } from '../landing/Bay
 import { Photo } from '../landing/Photo'
 import { buy, CloseLook, Highlights, HeroStage } from '../landing/Stage'
 import { useAuth } from '../lib/auth'
+import { useI18n } from '../lib/i18n'
 import { bandOf, BAND_LABEL, PARAMS, riskScore, type ScoreInput } from '../lib/score'
 
 const EASE = [0.23, 1, 0.32, 1] as const
@@ -102,6 +103,7 @@ function MobileMenu({ active }: { active: string }) {
 
 function Header() {
   const { user } = useAuth()
+  const { lang, toggle } = useI18n()
   const active = useActiveSection()
   const to = user ? '/resumen' : '/login'
   return (
@@ -111,9 +113,14 @@ function Header() {
           <Crosshair size={16} weight="bold" aria-hidden />
           Radar de explotación activa
         </a>
-        <Link to={to} className={buy}>
-          {user ? 'Ir al panel' : 'Ingresar'}
-        </Link>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={toggle} aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a español'} className="rounded-full px-2 py-1 text-[12px] font-semibold transition-opacity duration-150 hover:opacity-80 pointer-coarse:py-3">
+            {lang === 'es' ? 'EN' : 'ES'}
+          </button>
+          <Link to={to} className={buy}>
+            {user ? 'Ir al panel' : 'Ingresar'}
+          </Link>
+        </div>
       </div>
       <div className={`flex h-[52px] items-center justify-between ${gutter}`}>
         <a href="#inicio" className="text-[17px] font-semibold leading-[21px] tracking-[-0.022em]">
@@ -639,13 +646,14 @@ function Pie() {
 }
 
 export default function Landing() {
+  const { t } = useI18n()
   useEffect(() => {
     const prev = document.title
-    document.title = 'Radar KEV/EPSS: parche primero lo que ya se explota'
+    document.title = t('Radar KEV/EPSS: parche primero lo que ya se explota')
     return () => {
       document.title = prev
     }
-  }, [])
+  }, [t])
   return (
     <MotionConfig reducedMotion="user">
     <div className="landing-font bg-bg text-ink [font-size:16px]">

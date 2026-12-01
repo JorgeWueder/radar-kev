@@ -2,7 +2,7 @@ import { ArrowLeft, Sparkle } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { toast } from 'sonner'
+import { toast } from '../lib/toast'
 
 import { AiBadge } from '../components/AiBadge'
 import { Button, ErrorState, Field, Panel, Select, Skeleton, StatusBadge } from '../components/ui'

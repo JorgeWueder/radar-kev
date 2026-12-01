@@ -1,7 +1,7 @@
 // Fase 6 · Inferencia: predicción individual con probabilidad calibrada, severidad y explicación por oclusión.
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '../../lib/toast'
 
 import { api } from '../../lib/api'
 import { num } from '../Descriptive'

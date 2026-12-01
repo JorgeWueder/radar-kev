@@ -25,6 +25,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import { api, sendKeepalive } from '../lib/api'
+import { useI18n } from '../lib/i18n'
 import { useAuth } from '../lib/auth'
 import { applyTheme } from '../lib/theme'
 import { ModuleTracker, moduleForPath } from '../lib/tracking'
@@ -113,15 +114,18 @@ const TITLES: Record<string, string> = {
 /** Título de la pestaña por pantalla (WCAG 2.4.2) y foco al contenido en cada cambio de ruta. */
 function usePageTitle() {
   const { pathname } = useLocation()
+  const { t, lang } = useI18n()
   useEffect(() => {
     const key = Object.keys(TITLES).find((p) => pathname === p || pathname.startsWith(`${p}/`))
-    document.title = key ? `${TITLES[key]} · Radar KEV/EPSS` : 'Radar KEV/EPSS'
-  }, [pathname])
+    document.title = key ? `${t(TITLES[key])} · Radar KEV/EPSS` : 'Radar KEV/EPSS'
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` solo cambia con `lang`
+  }, [pathname, lang])
 }
 
 export function Shell() {
   const { user, logout, can, setUser } = useAuth()
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  const { t, lang, toggle: toggleLang } = useI18n()
   useModuleTracking(Boolean(user))
   usePageTitle()
 
@@ -148,7 +152,7 @@ export function Shell() {
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[232px_1fr]">
-      <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink">Saltar al contenido</a>
+      <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink">{t('Saltar al contenido')}</a>
       <aside className="flex flex-col border-b border-line bg-surface md:min-h-screen md:border-r md:border-b-0">
         <div className="flex items-center gap-2 px-4 py-3.5">
           <span className="grid size-7 place-items-center rounded-md bg-accent text-accent-ink" aria-hidden>
@@ -156,19 +160,19 @@ export function Shell() {
           </span>
           <div className="leading-tight">
             <div className="text-[14px] font-semibold">Radar KEV/EPSS</div>
-            <div className="text-[11px] text-muted">Explotación activa</div>
+            <div className="text-[11px] text-muted">{t('Explotación activa')}</div>
           </div>
         </div>
-        <nav aria-label="Principal" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-1 md:flex-col md:gap-0 md:overflow-visible">
+        <nav aria-label={t('Principal')} className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-1 md:flex-col md:gap-0 md:overflow-visible">
           {groups.map((g, gi) => (
-            <div key={g.title} role="group" aria-label={g.title} className={`flex gap-1 md:flex-col ${gi > 0 ? 'md:mt-3' : ''}`}>
-              <div className="hidden px-3 pb-1 text-[11px] font-semibold text-muted md:block">{g.title}</div>
+            <div key={g.title} role="group" aria-label={t(g.title)} className={`flex gap-1 md:flex-col ${gi > 0 ? 'md:mt-3' : ''}`}>
+              <div className="hidden px-3 pb-1 text-[11px] font-semibold text-muted md:block">{t(g.title)}</div>
               {g.items.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className={link}>
                   <Icon size={18} weight="regular" />
-                  {label}
+                  {t(label)}
                   {to === '/alertas' && unread > 0 && (
-                    <span className="ml-auto rounded-full bg-danger px-1.5 text-[11px] font-semibold leading-[18px] text-bg" aria-label={`${unread} sin leer`}>{unread > 99 ? '99+' : unread}</span>
+                    <span className="ml-auto rounded-full bg-danger px-1.5 text-[11px] font-semibold leading-[18px] text-bg" aria-label={`${unread} ${t('sin leer')}`}>{unread > 99 ? '99+' : unread}</span>
                   )}
                 </NavLink>
               ))}
@@ -184,15 +188,22 @@ export function Shell() {
             </span>
           </NavLink>
           <button
+            onClick={toggleLang}
+            aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a español'}
+            className="grid size-8 place-items-center rounded-full text-[11px] font-semibold text-muted transition-[transform,background-color] duration-150 hover:bg-sunken hover:text-ink active:scale-[0.97]"
+          >
+            {lang === 'es' ? 'EN' : 'ES'}
+          </button>
+          <button
             onClick={toggleTheme}
-            aria-label={dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            aria-label={t(dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro')}
             className="grid size-8 place-items-center rounded-md text-muted transition-[transform,background-color] duration-150 hover:bg-sunken hover:text-ink active:scale-[0.97]"
           >
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <button
             onClick={() => void logout()}
-            aria-label="Cerrar sesión"
+            aria-label={t('Cerrar sesión')}
             className="grid size-8 place-items-center rounded-md text-muted transition-[transform,background-color] duration-150 hover:bg-sunken hover:text-ink active:scale-[0.97]"
           >
             <SignOut size={18} />

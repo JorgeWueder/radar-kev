@@ -225,3 +225,14 @@ infra/          inicialización de PostgreSQL (3 bases)
 - PostgreSQL 16 es requisito del proyecto; n8n 3.x lo marca como "compatibilidad" (funciona).
 - Laboratorio: los datasets construidos antes del protocolo con embargo (fotos desde 2025-01 sin exclusión) tienen la validación contaminada por etiquetas que miran hacia el bloque siguiente (auditoría en `articulo/protocolo/F1_auditoria.md`); los nuevos excluyen esas fotos. Los «positivos por mes» son filas: un mismo CVE aparece en hasta 3 fotos, por eso se informan también los eventos únicos.
 - Laboratorio: con 24 a 37 entradas a KEV por mes, las cifras mensuales son ruidosas y los intervalos, anchos. Los modelos se entrenan con meses hasta ago-2026 y no se reentrenan solos; con el tiempo hay que reconstruir el dataset y reentrenar.
+
+## Voz, idioma y Streamlit
+
+- **Asistente por voz**: botón «Hablar» (dictado) y «Escuchar» (lectura), con la Web Speech API del navegador. En Chrome y
+  Edge el dictado envía el audio al servicio de voz del navegador. `frontend/nginx.conf` permite el micrófono solo a la
+  propia aplicación.
+- **Español / inglés**: toda la interfaz (botón EN/ES en la portada, el ingreso y la barra lateral). Las traducciones están en
+  `frontend/src/lib/en/` y se aplican al dibujar (`frontend/src/i18n-jsx/`): un texto nuevo solo necesita su entrada en el
+  diccionario. Lo que redacta el servidor (lecturas e interpretaciones, errores, avisos, archivos de reportes y respuestas de
+  la IA) sigue en español.
+- **Laboratorio en Streamlit**: ver [`streamlit_app/README.md`](streamlit_app/README.md). Datasets en [`datasets/`](datasets/README.md).

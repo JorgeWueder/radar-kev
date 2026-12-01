@@ -1,7 +1,7 @@
 import { CheckCircle, DownloadSimple, UploadSimple } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '../lib/toast'
 
 import { Button, EmptyState, ErrorState, PageHeader, Panel, Skeleton, StatusBadge, td, th } from '../components/ui'
 import { api, download, upload } from '../lib/api'

@@ -1,7 +1,7 @@
 import { Plus } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '../lib/toast'
 
 import { Button, Dialog, ErrorState, Field, Input, PageHeader, Panel, Skeleton, th, td } from '../components/ui'
 import { api } from '../lib/api'

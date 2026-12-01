@@ -2,7 +2,7 @@ import { Target, Warning } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { toast } from 'sonner'
+import { toast } from '../lib/toast'
 
 import { VulnDrawer } from '../components/detail'
 import { DataTable, Meta, Pagination, rowOpen, stop, type Column } from '../components/kit'

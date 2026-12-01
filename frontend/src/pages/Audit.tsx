@@ -1,7 +1,7 @@
 import { DownloadSimple, ShieldCheck } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '../lib/toast'
 
 import {
   Button, rowToggle, EmptyState, ErrorState, Input, PageHeader, Panel, Select, Skeleton, StatusBadge, td, th,

@@ -1,7 +1,7 @@
 import { CaretDown, CaretRight } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '../lib/toast'
 
 import { DataTable, Meta, rowOpen, type Column } from '../components/kit'
 import { Button, EmptyState, PageHeader, Panel, StatusBadge } from '../components/ui'

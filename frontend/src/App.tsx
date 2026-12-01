@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { Shell } from './components/Shell'
 import { useAuth } from './lib/auth'
+import { useI18n } from './lib/i18n'
 import type { Action } from './lib/permissions'
 import Alerts from './pages/Alerts'
 import Assistant from './pages/Assistant'
@@ -32,9 +33,11 @@ function Protected({ module, action = 'view', children }: { module?: string; act
 
 export default function App() {
   const { user, loading } = useAuth()
+  const { lang } = useI18n()
   if (loading) return <div className="grid min-h-screen place-items-center text-muted" role="status">Cargando…</div>
   return (
-    <Routes>
+    // La clave vuelve a dibujar todo al cambiar de idioma.
+    <Routes key={lang}>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route element={user ? <Shell /> : <Navigate to="/login" replace />}>

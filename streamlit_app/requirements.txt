@@ -1,0 +1,11 @@
+# Las versiones de numpy, pandas, scikit-learn, scipy y joblib son las que entrenaron los modelos: no cambiarlas
+# sin regenerar `artifacts/` con build_artifacts.py.
+streamlit>=1.50,<2
+numpy==2.5.5
+pandas==2.2.3
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+sqlalchemy>=2,<3
+pydantic>=2,<3
+pydantic-settings>=2,<3

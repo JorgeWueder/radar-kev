@@ -1,0 +1,9 @@
+# El usuario elige claro u oscuro en el menú de Streamlit (Settings). Colores y radios de DESIGN.md.
+[theme]
+primaryColor = "#0071e3"
+linkColor = "#0066cc"
+baseRadius = "large"
+buttonRadius = "full"
+
+[browser]
+gatherUsageStats = false

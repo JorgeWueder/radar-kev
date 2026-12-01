@@ -14,7 +14,7 @@ Caso 08. Cruza a diario el inventario propio con CISA KEV y FIRST EPSS. Plan com
 - Orquestación: n8n self-hosted (`n8n/workflows/*.json`)
 - IA: LangChain (en el backend) + LangFlow (`langflow/flows/*.json`); proveedor por `.env` (`LLM_PROVIDER`)
 - Frontend: React + Vite + TypeScript, Tailwind v4 (plugin Vite), motion, Phosphor, sonner (`frontend/`)
-- UI toda en español; interfaz muestra hora en America/Lima, BD guarda UTC
+- UI en español con inglés opcional: todo texto nuevo de interfaz necesita su entrada en `frontend/src/lib/en/` (se traduce al dibujar, ver `src/i18n-jsx/`; avisos con `lib/toast`). Hora en America/Lima, BD guarda UTC
 
 ## Comandos
 - Levantar todo: `docker compose up -d --build` (generar `.env` antes: `sh scripts/gen-secrets.sh` o `scripts/gen-secrets.ps1`)
