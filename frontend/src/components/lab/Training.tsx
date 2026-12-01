@@ -226,7 +226,7 @@ export function Training({ datasets }: { datasets: Dataset[] }) {
               </div>
               <div className="w-24"><Field label="Semilla"><Input type="number" min={0} value={seed} onChange={(e) => setSeed(Number(e.target.value))} className="tabular-nums" /></Field></div>
             </div>
-            <p className="text-[12px] text-muted">CV anidada temporal: 5 pliegues externos × 3 internos; en cada externo, Optuna busca en los internos, se reentrena con los mejores y se evalúa una vez. Son {6 * nTrials} búsquedas en total.</p>
+            <p className="text-[12px] text-muted">{ds?.params.embargo ? 'CV anidada temporal con embargo: 4 pliegues externos × 2 internos' : 'CV anidada temporal: 5 pliegues externos × 3 internos'}; en cada externo, Optuna busca en los internos, se reentrena con los mejores y se evalúa una vez. {`Son ${(ds?.params.embargo ? 5 : 6) * nTrials} búsquedas en total.`}</p>
             {can('ml', 'create') && <Button variant="primary" disabled={train.isPending || !!jobId} onClick={() => train.mutate()}>{train.isPending ? 'Iniciando…' : 'Entrenar'}</Button>}
             {jobId && <JobProgress jobId={jobId} onDone={(j) => { if (j.status === 'done') toast.success('Modelo entrenado'); void qc.invalidateQueries({ queryKey: ['ml-models', datasetId] }); window.setTimeout(() => setJobId(null), 3000) }} />}
           </div>

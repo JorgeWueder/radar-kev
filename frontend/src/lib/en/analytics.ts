@@ -52,7 +52,7 @@ export const ANALYTICS: Record<string, string> = {
   'Cobertura 1 %': 'Coverage 1%', 'Cobertura 5 %': 'Coverage 5%', 'PR-AUC validación': 'Validation PR-AUC', '· línea base': '· baseline',
   '· elegido en validación': '· chosen on validation', '· mejor en prueba': '· best on test', 'Prueba:': 'Test:', 'CVE que entraron a KEV; proporción real': 'CVEs that entered KEV; actual proportion',
   'Matrices de confusión (revisando el': 'Confusion matrices (reviewing the', 'Pruebas estadísticas': 'Statistical tests',
-  'Friedman (5 pliegues de la CV anidada)': 'Friedman (nested CV folds)', ': rango medio': ': mean rank', 'Modelo elegido en validación (': 'Model chosen on validation (',
+  'Friedman ({} pliegues de la CV anidada)': 'Friedman ({} nested CV folds)', ': rango medio': ': mean rank', 'Modelo elegido en validación (': 'Model chosen on validation (',
   ') frente a cada criterio, en prueba': ') against each criterion, on test', 'Frente a': 'Versus', 'Δ PR-AUC (IC 95 %)': 'Δ PR-AUC (95% CI)',
   'Δ ROC-AUC (IC 95 %)': 'Δ ROC-AUC (95% CI)', 'McNemar (solo elegido / solo otro)': 'McNemar (chosen only / other only)',
   'Estabilidad mes a mes (PR-AUC en prueba)': 'Month-by-month stability (test PR-AUC)', Mes: 'Month', 'Versión EPSS': 'EPSS version', Percentil: 'Percentile',

@@ -235,4 +235,4 @@ infra/          inicialización de PostgreSQL (3 bases)
   `frontend/src/lib/en/` y se aplican al dibujar (`frontend/src/i18n-jsx/`): un texto nuevo solo necesita su entrada en el
   diccionario. Lo que redacta el servidor (lecturas e interpretaciones, errores, avisos, archivos de reportes y respuestas de
   la IA) sigue en español.
-- **Laboratorio en Streamlit**: ver [`streamlit_app/README.md`](streamlit_app/README.md). Datasets en [`datasets/`](datasets/README.md).
+- **Laboratorio en Streamlit**: publicado en <https://radar-kev-8yutdgcaxhgotuswrreyzw.streamlit.app/>; ver [`streamlit_app/README.md`](streamlit_app/README.md). Datasets en [`datasets/`](datasets/README.md).

@@ -118,7 +118,7 @@ def ml_training(db: Session, model_id: uuid.UUID | None) -> Report:
     folds_l: Any = m.folds
     trials_l: Any = m.trials
     mod, epss = a.get("model", {}), a.get("epss", {})
-    kpis = [("PR-AUC (5 pliegues)", f"{_n(mod['pr_auc']['mean'])} ± {_n(mod['pr_auc']['sd'])}"), ("ROC-AUC", _n(mod["roc_auc"]["mean"], 3)),
+    kpis = [(f"PR-AUC ({c.get('k_out')} pliegues)", f"{_n(mod['pr_auc']['mean'])} ± {_n(mod['pr_auc']['sd'])}"), ("ROC-AUC", _n(mod["roc_auc"]["mean"], 3)),
             ("Gana a EPSS", f"{a.get('wins_vs_epss')} de {c.get('k_out')}"), ("Minutos", fmt_num((m.seconds or 0) / 60, 1))]  # fmt: skip
     space = algs.SPACES.get(m.algorithm, [])
     agg_rows = []
@@ -187,7 +187,7 @@ def ml_evaluation(db: Session, dataset_id: uuid.UUID | None, op: int) -> Report:
                 f"{_n(p['roc_auc']['diff'], 3)} ({_n(p['roc_auc']['ci'][0], 3)} a {_n(p['roc_auc']['ci'][1], 3)})", _p(p["roc_auc"]["p"]),
                 f"{p['mcnemar']['only_a']} / {p['mcnemar']['only_b']} (p {_p(p['mcnemar']['p'])})"] for p in r["pairs"]],
               right={2, 4}, how_to_read=f"{r['how_to_read']['bootstrap']} {r['how_to_read']['mcnemar']}"),
-        Table("Friedman sobre los 5 pliegues: rango medio", ["Criterio", "Rango medio (1 = mejor)"],
+        Table(f"Friedman sobre los {r['friedman'].get('folds', '—')} pliegues: rango medio", ["Criterio", "Rango medio (1 = mejor)"],
               [[lab.get(k, k), fmt_num(v, 1)] for k, v in sorted((r["friedman"].get("mean_rank") or {}).items(), key=lambda kv: kv[1])], right={1},
               note=f"χ² = {fmt_num(r['friedman']['stat'], 1)} · p {'< 0,001' if (r['friedman']['p'] or 1) < 0.001 else '= ' + _p(r['friedman']['p'])}",
               how_to_read=r["how_to_read"]["friedman"]),

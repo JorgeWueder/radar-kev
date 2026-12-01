@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.ml import sources
 
-EVAL_VERSION = "v4"
+EVAL_VERSION = "v5"
 EXPLAIN_VERSION = "v4"
 
 

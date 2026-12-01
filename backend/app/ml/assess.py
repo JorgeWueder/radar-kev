@@ -4,7 +4,7 @@
 - Punto de operación: el umbral se fija en VALIDACIÓN para revisar el X % del universo y se aplica tal cual a prueba
   (fijarlo en prueba sería hacer trampa). Matriz de confusión con filas reales y estimadas (con el peso del muestreo).
 - Curvas ROC y PR ponderadas (muestreadas a ~200 puntos).
-- Pruebas estadísticas: Friedman sobre los 5 pliegues externos de la CV anidada; bootstrap pareado (por CVE) de la
+- Pruebas estadísticas: Friedman sobre los pliegues externos de la CV anidada (4 con embargo, 5 en los heredados); bootstrap pareado (por CVE) de la
   diferencia de PR-AUC y ROC-AUC en prueba frente a EPSS y frente al mejor; McNemar en el punto de operación.
 - Estabilidad temporal: métricas por foto mensual de prueba junto a la versión del modelo EPSS de ese mes.
 """
@@ -29,8 +29,8 @@ HOW_TO_READ = {
                   "multiplica cada fila por su peso (los negativos se muestrearon), es decir, el tamaño real del universo."),
     "curves": ("Curvas en la partición de prueba. En ROC la diagonal es el azar; en precisión-cobertura la línea base es la "
                "proporción de KEV, casi cero. Una curva más arriba y a la izquierda es mejor."),
-    "friedman": ("Friedman compara todos los criterios a la vez usando los 5 pliegues externos como repeticiones: un valor p "
-                 "< 0,05 indica que no rinden igual. Con solo 5 pliegues tiene poca potencia."),
+    "friedman": ("Friedman compara todos los criterios a la vez usando los {k} pliegues externos como repeticiones: un valor p "
+                 "< 0,05 indica que no rinden igual. Con solo {k} pliegues tiene poca potencia."),
     "bootstrap": ("Se remuestrean los CVE de prueba {b} veces y se recalcula la diferencia de métricas con el mismo remuestreo "
                   "para ambos criterios (pareado). Si el intervalo del 95 % no incluye el 0, la diferencia es robusta."),
     "mcnemar": ("Compara los aciertos de dos criterios en el punto de operación, CVE por CVE: solo cuentan los casos en que "
@@ -211,7 +211,7 @@ def friedman(folds: dict[str, list[float]]) -> dict[str, Any]:
     ranks = np.mean(
         [stats.rankdata([-folds[k][i] for k in keys]) for i in range(len(folds[keys[0]]))], axis=0
     )
-    return {"stat": round(float(st), 3), "p": round(float(p), 4), "keys": keys,
+    return {"stat": round(float(st), 3), "p": round(float(p), 4), "keys": keys, "folds": len(folds[keys[0]]),
             "mean_rank": {k: round(float(r), 2) for k, r in zip(keys, ranks, strict=True)}}  # fmt: skip
 
 
@@ -295,7 +295,7 @@ def assess(models: list[dict[str, Any]], operating_pct: float = 1.0, report: Any
     out = {"operating_pct": operating_pct, "rows": rows, "best": best["key"], "test_best": test_best["key"], "confusion": conf, "curves": curv,
            "pairs": pairs, "friedman": friedman(fold_pr), "stability": stability,
            "test_prevalence_pct": rows[0]["test"]["prevalence_pct"],
-           "how_to_read": {k: v.format(op=_num(operating_pct, digits=0), b=BOOT) for k, v in HOW_TO_READ.items()}}  # fmt: skip
+           "how_to_read": {k: v.format(op=_num(operating_pct, digits=0), b=BOOT, k=len(next(iter(fold_pr.values())))) for k, v in HOW_TO_READ.items()}}  # fmt: skip
     out["interpretation"] = _notes(out)
     return out
 
@@ -323,8 +323,8 @@ def _notes(r: dict[str, Any]) -> list[str]:
     f = r["friedman"]
     if f["p"] is not None:
         ptxt = "p < 0,001" if f["p"] < 0.001 else f"p = {_num(f['p'], digits=3)}"
-        out.append(f"Friedman sobre los 5 pliegues de la CV anidada: {ptxt} "
-                   + ("(los criterios no rinden igual)." if f["p"] < 0.05 else "(no concluyente con 5 pliegues)."))  # fmt: skip
+        out.append(f"Friedman sobre los {f['folds']} pliegues de la CV anidada: {ptxt} "
+                   + ("(los criterios no rinden igual)." if f["p"] < 0.05 else f"(no concluyente con {f['folds']} pliegues)."))  # fmt: skip
     if r["stability"]:
         n = [s["positives"] for s in r["stability"]]
         out.append(f"Por mes de prueba hay entre {min(n)} y {max(n)} CVE que entraron a KEV: las cifras mensuales son orientativas y "

@@ -17,7 +17,7 @@ interface Pair { a: string; b: string; b_label: string; pr_auc: Diff; roc_auc: D
 export interface EvalResult {
   operating_pct: number; rows: Row[]; best: string; test_best?: string; confusion: Record<string, Conf>
   curves: Record<string, { roc: { fpr: number; tpr: number }[]; pr: { recall: number; precision: number }[] }>
-  pairs: Pair[]; friedman: { stat: number | null; p: number | null; keys: string[]; mean_rank?: Record<string, number> }
+  pairs: Pair[]; friedman: { stat: number | null; p: number | null; keys: string[]; folds?: number; mean_rank?: Record<string, number> }
   stability: (Record<string, number | string | null> & { snapshot: string; positives: number; epss_model?: string })[]
   test_prevalence_pct: number | null; interpretation: string[]; how_to_read: Record<string, string>
   models: { id: string; name: string; algorithm: string; drop: string[] }[]
@@ -183,7 +183,7 @@ export function LabEvaluation({ datasets }: { datasets: Dataset[] }) {
 
           <Panel className="p-4">
             <h2 className="mb-2 text-[14px] font-semibold">Pruebas estadísticas</h2>
-            <h3 className="text-[13px] font-semibold">Friedman (5 pliegues de la CV anidada)</h3>
+            <h3 className="text-[13px] font-semibold">{`Friedman (${r.friedman.folds ?? '—'} pliegues de la CV anidada)`}</h3>
             <p className="text-[13px]">χ² = {num(r.friedman.stat, '', 1)} · {r.friedman.p !== null && r.friedman.p < 0.001 ? 'p < 0,001' : `p = ${p3(r.friedman.p)}`}</p>
             {r.friedman.mean_rank && (
               <ul className="mt-1 flex flex-wrap gap-x-4 text-[12px] text-muted">
