@@ -32,6 +32,7 @@ from app.api.v1 import (
 )
 from app.core.config import Settings, get_settings
 from app.core.ratelimit import limiter
+from app.web import WEB_HEADERS, is_web_path, mount_web
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -88,7 +89,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         if get_settings().environment == "production":
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")  # solo con TLS delante
-        for key, value in SECURITY_HEADERS.items():
+        web = bool(get_settings().static_dir) and is_web_path(request.url.path)
+        for key, value in (WEB_HEADERS if web else SECURITY_HEADERS).items():
             # Swagger UI necesita sus propios recursos; no se le aplica la CSP estricta.
             is_docs = request.url.path.startswith(("/docs", "/redoc"))
             if key == "Content-Security-Policy" and is_docs:
@@ -143,6 +145,8 @@ def create_app() -> FastAPI:
     ):
         api.include_router(module.router)
     app.include_router(api)
+    if cfg.static_dir:  # al final: las rutas de la API tienen prioridad
+        mount_web(app, cfg.static_dir)
     return app
 
 

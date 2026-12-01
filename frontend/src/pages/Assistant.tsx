@@ -61,7 +61,7 @@ export default function Assistant() {
 
   const send = (question: string, spoken = false) => {
     const text = question.trim()
-    if (!text || ask.isPending) return
+    if (!text || ask.isPending || status.data?.enabled === false) return
     byVoice.current = spoken
     silence()
     setTurns((t) => [...t, { role: 'user', content: text }])
@@ -90,7 +90,7 @@ export default function Assistant() {
         subtitle={status.data ? `${tr('Modelo')} ${status.data.provider === 'ollama' ? tr('local') : status.data.provider}: ${status.data.model}. ${tr('Solo consulta datos del radar (herramientas de solo lectura) y respeta los permisos de su rol.')}` : tr('Pregunte en lenguaje natural sobre exposición, SLA y tickets.')}
       />
       {status.data && !status.data.enabled && (
-        <p role="status" className="mb-3 rounded-md bg-warn-soft px-3 py-2 text-[13px] text-warn">{tr('La IA está desactivada (LLM_PROVIDER). El radar funciona igual; solo falta el asistente.')}</p>
+        <p role="status" className="mb-3 rounded-md bg-warn-soft px-3 py-2 text-[13px] text-warn">{tr('El asistente de IA no está activo en esta instalación (solo en la local). El resto del radar funciona igual.')}</p>
       )}
       <Panel className="flex min-h-[420px] flex-col">
         <div className="flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
@@ -168,11 +168,11 @@ export default function Assistant() {
         <form className="flex gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); send(q) }}>
           <input aria-label={tr('Pregunta')} value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} placeholder={tr('Escriba su pregunta…')} className="h-9 pointer-coarse:h-11 flex-1 rounded-md border border-line-strong bg-surface px-3 text-[13px]" />
           {canListen() && (
-            <Button type="button" onClick={dictate} disabled={ask.isPending} aria-pressed={listening} aria-label={tr(listening ? 'Detener el dictado' : 'Preguntar por voz')} title={tr('El dictado usa el servicio de voz del navegador')} className="!h-9">
+            <Button type="button" onClick={dictate} disabled={ask.isPending || status.data?.enabled === false} aria-pressed={listening} aria-label={tr(listening ? 'Detener el dictado' : 'Preguntar por voz')} title={tr('El dictado usa el servicio de voz del navegador')} className="!h-9">
               {listening ? <Stop size={15} weight="bold" aria-hidden /> : <Microphone size={15} weight="bold" aria-hidden />} {tr(listening ? 'Detener' : 'Hablar')}
             </Button>
           )}
-          <Button type="submit" variant="primary" disabled={!q.trim() || ask.isPending} className="!h-9"><PaperPlaneRight size={15} weight="bold" /> {tr('Enviar')}</Button>
+          <Button type="submit" variant="primary" disabled={!q.trim() || ask.isPending || status.data?.enabled === false} className="!h-9"><PaperPlaneRight size={15} weight="bold" /> {tr('Enviar')}</Button>
         </form>
       </Panel>
     </>

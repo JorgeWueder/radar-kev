@@ -1,0 +1,32 @@
+# Cruce diario en el despliegue de Render (en local lo hace n8n). Necesita dos secretos del repositorio:
+# RADAR_URL (https://….onrender.com) y RADAR_SERVICE_KEY (la misma del panel de Render).
+name: Cruce diario
+
+on:
+  schedule:
+    - cron: "0 11,13,15 * * *" # 06:00, 08:00 y 10:00 de Lima; el backend corre una sola vez al día
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  cruce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RADAR_URL: ${{ secrets.RADAR_URL }}
+      RADAR_SERVICE_KEY: ${{ secrets.RADAR_SERVICE_KEY }}
+    steps:
+      - name: Ejecutar el flujo diario
+        run: |
+          if [ -z "$RADAR_URL" ] || [ -z "$RADAR_SERVICE_KEY" ]; then
+            echo "Faltan los secretos RADAR_URL y RADAR_SERVICE_KEY: no se hace nada."
+            exit 0
+          fi
+          # El servicio gratuito duerme: primero se despierta.
+          curl -fsS --retry 8 --retry-delay 15 --retry-all-errors --max-time 120 "${RADAR_URL%/}/health"
+          echo
+          respuesta=$(curl -fsS --max-time 600 -X POST "${RADAR_URL%/}/api/v1/internal/daily" \
+            -H "X-Service-Key: $RADAR_SERVICE_KEY" -H "Content-Type: application/json" -d '{"trigger":"cron"}')
+          echo "$respuesta"
+          case "$respuesta" in *'"status":"failed"'*) exit 1 ;; esac

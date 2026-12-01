@@ -1,0 +1,43 @@
+# Blueprint de Render: servicio y base de datos gratuitos. Render genera las claves; no hay que escribir ninguna.
+# La base gratuita de Render caduca a los 30 días (demostración). Guía: docs/despliegue-render.md
+databases:
+  - name: radar-kev-db
+    plan: free
+    region: ohio
+services:
+  - type: web
+    name: radar-kev
+    runtime: docker
+    plan: free
+    region: ohio # la misma que la base
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: radar-kev-db
+          property: connectionString
+      - key: FERNET_KEY
+        generateValue: true
+      - key: SEED_DEMO_PASSWORD
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RADAR_SERVICE_KEY
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: SEED_ON_START
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: LLM_PROVIDER
+        value: none
+      - key: LAB_JOBS_ENABLED
+        value: "false"
+      # Sin n8n ni correo en la nube: vacíos a propósito.
+      - key: N8N_WEBHOOK_URL
+        value: ""
+      - key: SMTP_HOST
+        value: ""

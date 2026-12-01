@@ -236,3 +236,8 @@ infra/          inicialización de PostgreSQL (3 bases)
   y se aplican al dibujar (`frontend/src/i18n-jsx/`). Siguen en español los archivos PDF, Word y Excel, las respuestas de
   la IA, los datos guardados y la app de Streamlit. Si cambia una frase del backend hay que actualizar `server.ts`.
 - **Laboratorio en Streamlit**: publicado en <https://radar-kev-8yutdgcaxhgotuswrreyzw.streamlit.app/>; ver [`streamlit_app/README.md`](streamlit_app/README.md). Datasets en [`datasets/`](datasets/README.md).
+
+## Despliegue en Render
+
+Un solo servicio (`Dockerfile.render`, `render.yaml`) con el PostgreSQL gratuito de Render; sin IA, n8n ni correo en la nube. Guía:
+[`docs/despliegue-render.md`](docs/despliegue-render.md).

@@ -2,13 +2,15 @@ import uuid
 from datetime import date, datetime
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy import func, select
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import Session
 
 from app.api.deps import audit, require
 from app.core.config import get_settings
+from app.daily import run_daily
 from app.db.session import get_db
 from app.models.auth import User
 from app.models.intel import WorkflowRun
@@ -48,12 +50,23 @@ def list_runs(
     return RunList(items=[RunOut.model_validate(r, from_attributes=True) for r in rows], total=total)
 
 
+def _run_here(bind: Engine | Connection) -> None:
+    with Session(bind=bind) as db:
+        run_daily(db, "manual", force=True)
+
+
 @router.post("/trigger", status_code=status.HTTP_202_ACCEPTED)
 def trigger(
-    request: Request, actor: User = Depends(require("workflow", "create")), db: Session = Depends(get_db)
+    request: Request, background: BackgroundTasks, actor: User = Depends(require("workflow", "create")),
+    db: Session = Depends(get_db),
 ) -> dict[str, str]:
-    """Dispara el workflow de n8n ahora (webhook autenticado con la clave de servicio)."""
+    """Dispara el flujo ahora: el webhook de n8n (con la clave de servicio) o, sin n8n, el flujo dentro de la app."""
     cfg = get_settings()
+    if not cfg.n8n_webhook_url:
+        audit(db, request, "workflow", "trigger", user=actor)
+        db.commit()
+        background.add_task(_run_here, db.get_bind())
+        return {"status": "iniciado"}
     try:
         r = httpx.post(
             cfg.n8n_webhook_url,

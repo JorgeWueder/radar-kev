@@ -55,8 +55,8 @@ export const SHELL: Record<string, string> = {
   'Solo consulta datos del radar (herramientas de solo lectura) y respeta los permisos de su rol.':
     'It only reads radar data (read-only tools) and respects your role permissions.',
   'Pregunte en lenguaje natural sobre exposición, SLA y tickets.': 'Ask in plain language about exposure, SLA and tickets.',
-  'La IA está desactivada (LLM_PROVIDER). El radar funciona igual; solo falta el asistente.':
-    'AI is turned off (LLM_PROVIDER). The radar works as usual; only the assistant is missing.',
+  'El asistente de IA no está activo en esta instalación (solo en la local). El resto del radar funciona igual.':
+    'The AI assistant is not enabled in this installation (local only). The rest of the radar works as usual.',
   'Pregunte sobre su exposición': 'Ask about your exposure',
   'Responde solo con datos del radar y cita de dónde salen. Pruebe con una de estas preguntas:':
     'It answers only with radar data and cites its sources. Try one of these questions:',

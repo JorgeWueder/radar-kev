@@ -1,0 +1,14 @@
+# Solo afecta a Dockerfile.render (contexto en la raíz): entra únicamente el código de backend y frontend.
+*
+!backend
+!frontend
+**/.env
+**/.env.*
+**/__pycache__
+**/node_modules
+**/dist
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/.venv
+backend/tests

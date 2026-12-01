@@ -104,6 +104,14 @@ def start_run(body: StartIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     return {"skipped": False, "run_id": str(run.id)}
 
 
+@router.post("/daily")
+def daily(body: StartIn, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Flujo diario completo sin n8n (lo llama la tarea programada de GitHub Actions)."""
+    from app.daily import run_daily  # evita la importación circular
+
+    return run_daily(db, body.trigger, body.force)
+
+
 @router.get("/inventory/cves")
 def inventory_cves(db: Session = Depends(get_db)) -> dict[str, Any]:
     cves = sorted(

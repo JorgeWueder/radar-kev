@@ -112,6 +112,10 @@ Caso 08. Cruza a diario el inventario propio con CISA KEV y FIRST EPSS. Plan com
 - Frontend: bordes de controles con `border-line-strong` (≥3:1), `pointer-coarse:` para objetivos táctiles, `rowToggle` para filas expandibles con teclado, `Dialog` accesible.
 - No versionar descargas de prueba (`radar_*.pdf|docx|xlsx` están en `.gitignore`).
 
+## Despliegue en Render
+- `Dockerfile.render` + `render.yaml`: un servicio, FastAPI sirve la interfaz (`app/web.py`, cabeceras = `frontend/nginx.conf`). IA local solamente (`LLM_PROVIDER=none`), `LAB_JOBS_ENABLED=false`.
+- Sin n8n: `app/daily.py` repite el workflow (si cambia el workflow, revisarlo); lo llama `.github/workflows/diario.yml` por `/api/v1/internal/daily`.
+
 ## Diseño
 Toda la UI sigue @DESIGN.md. Usa sus tokens (colores, tipografía, espaciado, radios) y respeta sus reglas de uso. No inventes colores ni fuentes fuera de ese archivo.
 

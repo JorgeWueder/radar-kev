@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     enable_docs: bool = True  # Swagger/ReDoc en desarrollo
     enable_docs_explicit: bool = False  # ENABLE_DOCS_EXPLICIT=true los habilita también en producción
     database_url: str = "postgresql+psycopg://radar_app:radar_app@postgres:5432/radar"
+    static_dir: str = ""  # interfaz compilada que sirve el backend (despliegue de un solo servicio)
+    lab_jobs_enabled: bool = True  # false: el laboratorio solo consulta (entrenar no cabe en un plan pequeño)
     jwt_secret: SecretStr = Field(default=SecretStr(""), min_length=0)
     fernet_key: SecretStr = SecretStr("")
     radar_service_key: SecretStr = SecretStr("")
@@ -43,6 +45,21 @@ class Settings(BaseSettings):
     smtp_from: str = "radar@localhost"
     alert_email_to: str = ""
     alert_webhook_url: SecretStr = SecretStr("")
+
+    @field_validator("database_url")
+    @classmethod
+    def _driver(cls, v: str) -> str:
+        """Los proveedores dan `postgres://` o `postgresql://`; SQLAlchemy necesita el controlador psycopg 3."""
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix) :]
+        return v
+
+    @field_validator("fernet_key", mode="before")
+    @classmethod
+    def _urlsafe(cls, v: object) -> object:
+        """Render genera base64 estándar (`+` y `/`); Fernet usa el alfabeto para URL. Son los mismos 32 bytes."""
+        return v.replace("+", "-").replace("/", "_") if isinstance(v, str) else v
 
     llm_provider: str = "ollama"  # ollama | anthropic | openai | none
     llm_model: str = "qwen2.5:3b"

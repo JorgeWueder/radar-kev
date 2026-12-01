@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.deps import audit, require
+from app.core.config import get_settings
 from app.core.ratelimit import limiter
 from app.db.session import get_db
 from app.ml import cache as mlcache
@@ -23,7 +24,15 @@ from app.models.auth import User
 from app.models.intel import KevEntry
 from app.models.ml import MlDataset, MlJob, MlModel, MlStudy
 
-router = APIRouter(prefix="/ml", tags=["laboratorio"])
+
+def _local_only(request: Request) -> None:
+    """Construir, entrenar u optimizar agota la memoria de un plan pequeño: se puede desactivar."""
+    creates = request.method == "POST" and not request.url.path.endswith(("/predict", "/stop"))
+    if creates and not get_settings().lab_jobs_enabled:
+        raise HTTPException(status.HTTP_409_CONFLICT, "El entrenamiento del laboratorio solo está disponible en la instalación local")
+
+
+router = APIRouter(prefix="/ml", tags=["laboratorio"], dependencies=[Depends(_local_only)])
 
 
 class DatasetIn(BaseModel):

@@ -2,6 +2,7 @@
 // lleva cifras o nombres; los huecos se traducen aparte y van en el mismo orden. Si cambia una frase en `backend/app`,
 // hay que cambiarla aquí.
 export const SERVER: Record<string, string> = {
+  'El entrenamiento del laboratorio solo está disponible en la instalación local': 'Lab training is only available in the local installation',
   '{} a {} frente a {} a {}.': '{} to {} versus {} to {}.', 'CVE distintos': 'Distinct CVEs', '{} filas': '{} rows', 'creado {}': 'created {}',
   '{} (AUC {}: relación inversa, los valores bajos entran más a KEV; separa como {}, {}); {} (AUC {}, {}); {} (AUC {}, {}).': '{} (AUC {}: inverse relationship, low values enter KEV more; separates like {}, {}); {} (AUC {}, {}); {} (AUC {}, {}).',
   'score de riesgo': 'risk score', 'Cobertura de KEV': 'KEV coverage', 'Hace {} h': '{} h ago', 'Con avisos': 'With warnings', 'sin configurar': 'not configured',
